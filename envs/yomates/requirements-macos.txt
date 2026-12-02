@@ -1,0 +1,5 @@
+# What a composed macOS computer installs into the driver's venv: the protocol with MacOSDriver, whose screen and input
+# need its macos extra, and the MCP client the forwarded tool reaches Yomates' server with. Pinned to the version
+# agentenv-framework 0.9.1618 ships. Node, the tool and yomates-hands are the pinned downloads, whose sha256 the driver
+# checks.
+agentenv-framework-protocol[computer,macos]==0.1.633

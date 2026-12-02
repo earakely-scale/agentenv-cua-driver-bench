@@ -1,0 +1,273 @@
+{
+ "instructions": "Other apps on this computer: the desktop tool works a native app the seller has - KakaoTalk, Excel or Numbers, a courier's label program, a print or save dialog. Use it only when the job is in such an app: a website stays in the browser, and a file you can read or write stays with read, write and bash. The first time you touch an app, the seller may be asked whether you can use it.",
+ "tools": [
+  {
+   "name": "desktop",
+   "description": "Use native apps: KakaoTalk, Excel/Numbers, Finder, label software, print or save dialog. Websites stay in the browser; use files/bash when possible. open(app,file?) opens an app/file. look lists numbered rows; actions use the latest rows and return changes. Unnumbered rows cannot be acted on. Reread after windows open/close. key targets the last typed row unless specified. Click menus by observed path (File > Print); look(query) finds them. A pop-up or combo box: click(element, choose) sets it without opening it. A right-click menu item: click(element, right, choose) picks it at once; an open menu takes the seller's keys. Drag from a row or x,y to a row (to) or screenshot pixels (to_x,to_y). hover(element or x,y) reads the tooltip at a numbered row or at pixels in the latest window picture. steps([...]) runs several click/type/key/scroll/drag/hover actions in one call on the rows of the last look, in order, stopping at the first that fails, then shows the changes: when you know the next few actions, send them together. A step can name its row by find: \"words\" instead of element, so a list that renumbers as you go still works in one call. In save dialogs keep the offered folder and set the filename; move the file with bash afterwards. screenshot:true on a look or any action adds a picture to its answer; x,y use the pixels of the latest picture. Actions use background delivery. If a control refuses an action, work from another control in the window.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "properties": {
+     "action": {
+      "anyOf": [
+       {
+        "type": "string",
+        "const": "apps"
+       },
+       {
+        "type": "string",
+        "const": "open"
+       },
+       {
+        "type": "string",
+        "const": "look"
+       },
+       {
+        "type": "string",
+        "const": "click"
+       },
+       {
+        "type": "string",
+        "const": "type"
+       },
+       {
+        "type": "string",
+        "const": "key"
+       },
+       {
+        "type": "string",
+        "const": "scroll"
+       },
+       {
+        "type": "string",
+        "const": "drag"
+       },
+       {
+        "type": "string",
+        "const": "hover"
+       },
+       {
+        "type": "string",
+        "const": "steps"
+       }
+      ]
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "action"
+       ],
+       "properties": {
+        "action": {
+         "anyOf": [
+          {
+           "type": "string",
+           "const": "click"
+          },
+          {
+           "type": "string",
+           "const": "type"
+          },
+          {
+           "type": "string",
+           "const": "key"
+          },
+          {
+           "type": "string",
+           "const": "scroll"
+          },
+          {
+           "type": "string",
+           "const": "drag"
+          },
+          {
+           "type": "string",
+           "const": "hover"
+          }
+         ]
+        },
+        "element": {
+         "type": "number"
+        },
+        "find": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "menu": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "x": {
+         "type": "number"
+        },
+        "y": {
+         "type": "number"
+        },
+        "to": {
+         "type": "number"
+        },
+        "to_x": {
+         "type": "number",
+         "minimum": 0,
+         "description": "drag destination x in screenshot pixels"
+        },
+        "to_y": {
+         "type": "number",
+         "minimum": 0,
+         "description": "drag destination y in screenshot pixels"
+        },
+        "text": {
+         "type": "string",
+         "maxLength": 5000
+        },
+        "replace": {
+         "type": "boolean"
+        },
+        "key": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "right": {
+         "type": "boolean"
+        },
+        "double": {
+         "type": "boolean"
+        },
+        "choose": {
+         "type": "string",
+         "maxLength": 100
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "type": "string",
+           "const": "up"
+          },
+          {
+           "type": "string",
+           "const": "down"
+          },
+          {
+           "type": "string",
+           "const": "left"
+          },
+          {
+           "type": "string",
+           "const": "right"
+          }
+         ]
+        }
+       }
+      },
+      "maxItems": 40,
+      "description": "steps: the actions to run in order, on the rows of the last look"
+     },
+     "app": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "open, look: the app by name. With an action: the app whose last look the rows are from"
+     },
+     "file": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "open: a file to open in the app"
+     },
+     "window": {
+      "type": "number",
+      "description": "look: a window id from \"other windows\""
+     },
+     "element": {
+      "type": "number",
+      "description": "row N of the last look"
+     },
+     "find": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "instead of element: words of the row to act on, found in the window when the action runs"
+     },
+     "menu": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "click: a menu item by path, \"File > Print…\""
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 5000
+     },
+     "replace": {
+      "type": "boolean",
+      "description": "type: set the field to text rather than insert it at the cursor"
+     },
+     "key": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "return, escape, tab, cmd+s, ctrl+c"
+     },
+     "right": {
+      "type": "boolean"
+     },
+     "double": {
+      "type": "boolean"
+     },
+     "choose": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "click: the item to set a pop-up or combo box to; with right, the item to pick from the menu that opens"
+     },
+     "to": {
+      "type": "number",
+      "description": "drag: the row to drop it on"
+     },
+     "to_x": {
+      "type": "number",
+      "minimum": 0,
+      "description": "drag destination x in screenshot pixels"
+     },
+     "to_y": {
+      "type": "number",
+      "minimum": 0,
+      "description": "drag destination y in screenshot pixels"
+     },
+     "direction": {
+      "anyOf": [
+       {
+        "type": "string",
+        "const": "up"
+       },
+       {
+        "type": "string",
+        "const": "down"
+       },
+       {
+        "type": "string",
+        "const": "left"
+       },
+       {
+        "type": "string",
+        "const": "right"
+       }
+      ]
+     },
+     "screenshot": {
+      "type": "boolean"
+     },
+     "query": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "look: only the rows matching these words"
+     }
+    }
+   }
+  }
+ ]
+}
