@@ -176,6 +176,11 @@
       "name": "Aside Computer Use",
       "detail": "At Inc.'s Aside Computer Use, driven through AgentEnv's aside driver, not by Aside's own agent: the agent writes JavaScript against Aside's computer API through its one tool, repl, and Aside opens only the task's apps, with no Aside sign-in",
       "slot": 5
+    },
+    "yomates": {
+      "name": "Yomates",
+      "detail": "Yomates' desktop tool, the one its own agents use, through its MCP server's one tool, desktop: yomates-hands on macOS, and on Windows yomates-hands-win, which sends input through trycua's cua-driver 0.34.0; one behaviour in the foreground and the background, and only its hover moves the pointer",
+      "slot": 0
     }
   },
   "families": {
