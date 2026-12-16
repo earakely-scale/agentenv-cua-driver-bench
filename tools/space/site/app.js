@@ -1402,7 +1402,8 @@ function modelCard(m, runs, tasks, depth) {
   const effort = runs.find((t) => t.effort)?.effort || (m.harness === "claude-code" ? "medium" : null);
   return h("article", { class: "xcard", style: { "--dc": `var(--s${(m.slot ?? 0) % 8})` } },
     h("h3", {}, h("span", { class: "dot" }), m.name),
-    h("p", { class: "what" }, [HARNESS_NAMES[m.harness] || m.harness, effort && `${effort} effort`].filter(Boolean).join(" · ")),
+    // the harness its trials here ran in: GPT-6.1 Terra is Codex CLI's on the board, Skydive's own through Skydive
+    h("p", { class: "what" }, [HARNESS_NAMES[runs[0]?.harness || m.harness] || m.harness, effort && `${effort} effort`].filter(Boolean).join(" · ")),
     waffles(runs, tasks, depth), pace(runs));
 }
 
@@ -1854,7 +1855,9 @@ function gradeSection(t) {
   const gu = g.gui_only;
   const guiCard = h("article", { class: "gcard" },
     h("h3", {}, mark(gu?.result), "GUI only"),
-    h("p", { class: "gsub" }, "No way out of the GUI, live or in the agent's tool calls."),
+    h("p", { class: "gsub" }, t.driver === "skydive"
+      ? "No way out of the GUI, watched live: Skydive keeps its own steps encrypted, so there are no tool calls to scan."
+      : "No way out of the GUI, live or in the agent's tool calls."),
     gu ? h("ul", { class: "checks" },
       gu.live && h("li", { class: gu.violations.some((v) => !v.startsWith("builtin:")) ? "no" : "ok" }, h("span", { class: "s" }, gu.violations.some((v) => !v.startsWith("builtin:")) ? "✗" : "✓"), h("span", {}, "Live guard: no terminal, run dialog or script in front")),
       gu.trajectory && h("li", { class: gu.result ? "ok" : "no" }, h("span", { class: "s" }, gu.result ? "✓" : "✗"), h("span", {}, `Trajectory scan: only ${driverName(t.driver)}'s tools`)),
@@ -2174,7 +2177,8 @@ function createPlayer(root, trial, tl) {
     lane.replaceChildren(
       h("div", { class: "lane-head" }, h("div", { class: "who" }, h("span", { class: "dot agent" }), "AGENT"),
         h("div", { class: "m" }, `${trial.model_name}${harness ? " in " + harness : ""}`, h("span", { class: "via" }, ` · ${driverName(trial.driver)}`)),
-        h("div", { class: "c" }, `${calls.length} tool calls${nErr ? ` · ${nErr} errors` : ""}${trial.turns ? ` · ${trial.turns} turns` : ""}${texts.length ? ` · ${texts.length} remarks` : ""}`)),
+        // Skydive's calls here are the bridge's actions (typing the task, answering cards), not Skydive's own
+        h("div", { class: "c" }, `${calls.length} ${trial.driver === "skydive" ? "bridge actions" : "tool calls"}${nErr ? ` · ${nErr} errors` : ""}${trial.turns ? ` · ${trial.turns} turns` : ""}${texts.length ? ` · ${texts.length} remarks` : ""}`)),
       h("div", { class: "lane-scroll" }, list));
     const callEls = Object.fromEntries(items.filter((it) => it.kind === "call").map((it) => [it.c.i, it.el]));
     return { list, items, callEls };
