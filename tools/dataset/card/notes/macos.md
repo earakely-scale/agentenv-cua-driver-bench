@@ -106,7 +106,8 @@ Sonnet passes 43, 35, 32, 26 and 50 of 50 trials in the foreground, and 23, 8, 1
   misses leaving Sable maintenance out of the blocker's reason. A trial took Skydive 35 s of its own time on average, its
   median BenchLab pass 8 s, after the bridge's ~16 s of typing the task in. Skydive keeps its steps encrypted on the
   computer, so a trial's `trajectory.json` is the bridge's log and its timeline's calls are the bridge's actions; the
-  GUI-only half is the live guard's alone, which every trial passes. It has no token price: a trial's cost is its
+  GUI-only half is the live guard's alone, which every trial passes. The recordings cover the ChatGPT window's profile
+  button, which shows the signed-in account's name, while it is on screen before each task. It has no token price: a trial's cost is its
   working time at OpenAI's figure for Pro 200, about 10 hours of Skydive a week, $4.62 an hour, or $0.045 a trial;
   ChatGPT's usage analytics put Skydive's share at $3.35 to $5.50 an hour. At its default effort, xhigh, an earlier
   run that isn't in the dataset passed 42 of 50, the multi-app trials 8 of 15 as here. Skydive works the screen as a

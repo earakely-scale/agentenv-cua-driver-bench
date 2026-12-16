@@ -201,8 +201,8 @@ def join(namespace, segments, out):
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "segments.txt"
         listing.write_text("".join(lines))
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
-                        "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i",
+                        str(listing), "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
 
 
 def profile_frames(video):
@@ -211,8 +211,9 @@ def profile_frames(video):
     times = [float(t.split(",")[0]) for t in subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "frame=best_effort_timestamp_time", "-of",
          "csv=p=0", str(video)], capture_output=True, text=True, check=True).stdout.split()]
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"crop={w}:{h}:{x}:{y}", "-fps_mode",
-                          "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(video), "-vf", f"crop={w}:{h}:{x}:{y}",
+                          "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
     size = w * h * 3
     assert len(raw) == size * len(times), (video, len(raw) / size, len(times))
     corners = [3 * (r * w + c) for r in (0, 1, h - 2, h - 1) for c in (0, 1, w - 2, w - 1)]
@@ -244,7 +245,7 @@ def mask(video, pad=1.5):
     x, y, w, h = PROFILE_BOX
     when = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in spans)
     tmp = video.with_suffix(".masked.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf",
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(video), "-vf",
                     f"drawbox=x={x}:y={y}:w={w}:h={h}:color=0xFAFAFA@1:t=fill:enable='{when}'", "-fps_mode",
                     "passthrough", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "15",
                     "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(tmp)], check=True)
