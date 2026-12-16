@@ -117,6 +117,7 @@ runs/<os>/<run>/<trial>/
   grade.json                 both verifications as AgentEnv stored them
   trial.json                 the trial's facts
   workspace/                 the task app's files at the end of the trial
+external/cua-driver-0.76.3/  a rerun of the macOS Claude setups on cua-driver 0.76.3 by Cua, with trycua's own runner rather than AgentEnv: its README, its results/ tables and its runs/; kept apart, so it is not on the board
 ```
 
 ## Limitations

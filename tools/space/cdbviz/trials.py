@@ -50,7 +50,11 @@ STEM = re.compile(r"^(?:codex-)?(?:macos-)?(?:(?P<driver>[a-z0-9-]+?)-)?(?P<task
 
 
 def discover(root):
-    return sorted({p.parent for p in Path(root).rglob("trial.json")}, key=lambda p: p.name)
+    """Each trial folder under ``root``, but none under the dataset's external/: runs kept apart from the board, such as
+    Cua's cua-driver 0.76.3 rerun, whose trial.json is its own runner's row."""
+    root = Path(root)
+    return sorted({p.parent for p in root.rglob("trial.json") if p.relative_to(root).parts[0] != "external"},
+                  key=lambda p: p.name)
 
 
 def run_of(folder, root):
