@@ -51,7 +51,7 @@ COMPARE_FIGURES = {
               "line for Linux and one for macOS, the driver held fixed",
 }
 DRIVER = "cua-driver"
-HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI"}
+HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI", "skydive": "Skydive"}
 OSES = {"linux": "Linux", "macos": "macOS", "windows": "Windows", "omarchy": "Omarchy"}
 
 

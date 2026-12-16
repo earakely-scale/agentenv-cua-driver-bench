@@ -43,7 +43,7 @@ REFUSED = re.compile(r"(?i)background (delivery|input|pixel click|scroll)[^.]{0,
                      r"|background drag\b.{0,60}drag-and-drop session|moves the cursor and is disabl")
 #: The model whose trials the examples show first, the one every driver ran.
 SHOWN_FIRST = "anthropic/claude-sonnet-5-5"
-HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI"}
+HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI", "skydive": "Skydive"}
 
 
 def build(loaded, cat):

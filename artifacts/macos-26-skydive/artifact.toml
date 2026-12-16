@@ -1,0 +1,15 @@
+type = "computer"
+description = "macOS 26 on Apple silicon for the Skydive arm: Cua's macOS 26 base bundle (as macos-26 pins it) cloned on this Mac as skydive-base, with OpenAI's ChatGPT app installed and signed in, Skydive set up once by hand; composed on this Mac with the lume provider"
+arch = ["arm64"]
+os = { type = "macos", version = "26", display = "aqua" }
+session = { user = "lume" }
+
+[forms.vm_bundle]
+image = "local:skydive-base"
+format = "lume"
+input_channel = "shared_folder"
+min_disk_gb = 150
+
+[config.resolution]
+default = "1280x800"
+phase = "deploy"

@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 CRITERIA = ("key_focus", "window_raised", "typing", "pointer", "clipboard", "space", "dialog", "activation")
-STEM = re.compile(r"^(?:(?P<os>macos)-)?(?:(?P<driver>agent-desktop|macos-harness|codex-computer-use|aside)-)?"
+STEM = re.compile(r"^(?:(?P<os>macos)-)?(?:(?P<driver>agent-desktop|macos-harness|codex-computer-use|aside|skydive)-)?"
                   r"(?P<task>(?:cdb-g|mb-|ir-)\d\d)(?:-r(?P<run>\d))?-(?P<condition>foreground|background)$")
 #: The driver of a trial that names none, the bench's first arm.
 DRIVER = "cua-driver"
@@ -80,7 +80,8 @@ def task_row(bench, path):
         "driver": match["driver"] or DRIVER,
         "computer": steps["env"]["env_id"],
         "prompt": steps["task"]["prompt"],
-        "system_prompt": steps["agent"]["system_prompt"],
+        # Skydive's agent step deploys no model of the bench's: its system prompt is Skydive's Custom instructions
+        "system_prompt": steps["agent"].get("system_prompt"),
         "builtin_tools": json.dumps(steps["agent"].get("builtin_tools")),
         "max_turns": steps["task"].get("max_turns"),
         "timeout_s": steps["task"].get("timeout_seconds"),

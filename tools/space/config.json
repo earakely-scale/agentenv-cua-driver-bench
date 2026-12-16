@@ -176,6 +176,11 @@
       "name": "Aside Computer Use",
       "detail": "At Inc.'s Aside Computer Use, driven through AgentEnv's aside driver, not by Aside's own agent: the agent writes JavaScript against Aside's computer API through its one tool, repl, and Aside opens only the task's apps, with no Aside sign-in",
       "slot": 5
+    },
+    "skydive": {
+      "name": "Skydive",
+      "detail": "OpenAI's Skydive in the ChatGPT app (26.1212, Skydive 26.1213), an agent of its own on GPT-6.1 Terra, signed in to ChatGPT Pro 200, at medium reasoning effort through its skydive.reasoning setting (its default is xhigh): a bridge types each task into Skydive's bar over the VM's own VNC keyboard, the bench's system prompt is Skydive's Custom instructions, its review cards are answered Approve, else Dismiss, and a trial ends on Skydive's own task state or at 360 s; Skydive keeps its steps encrypted, so a trial's calls are the bridge's and the GUI-only half is the live guard alone; foreground only",
+      "slot": 7
     }
   },
   "families": {

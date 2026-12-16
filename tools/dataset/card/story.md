@@ -16,5 +16,9 @@
   results without their screenshots, so no GPT model reads MB-11's tooltip through either on any OS; through OpenAI's
   own Codex Computer Use on Windows the GPT models read it in 14 of their 15 trials, and through Aside on macOS, whose
   screenshots reach Codex as plain images, in all 20.
+- **An agent of its own lands between the drivers.** OpenAI's Skydive, which runs GPT-6.1 Terra end to end in the
+  ChatGPT app, passes 41 of 50 macOS foreground trials at medium effort: more than Terra through cua-driver (33) or
+  OpenAI's own Codex Computer Use (21), fewer than through Aside (44). On cost it trails Aside with Claude Haiku 5.5,
+  which passes 46 for a third or less of Skydive's $0.03 to $0.05 a trial.
 
 {{FIGURE}}
