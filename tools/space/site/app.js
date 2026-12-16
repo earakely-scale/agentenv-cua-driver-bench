@@ -2174,11 +2174,12 @@ function createPlayer(root, trial, tl) {
     on(list, "touchmove", () => { lastUserScroll = performance.now(); }, { passive: true });
     const nErr = calls.filter((c) => c.err).length;
     const harness = trial.harness ? `${trial.harness}` : "";
+    const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
     lane.replaceChildren(
       h("div", { class: "lane-head" }, h("div", { class: "who" }, h("span", { class: "dot agent" }), "AGENT"),
         h("div", { class: "m" }, `${trial.model_name}${harness ? " in " + harness : ""}`, h("span", { class: "via" }, ` · ${driverName(trial.driver)}`)),
         // Skydive's calls here are the bridge's actions (typing the task, answering cards), not Skydive's own
-        h("div", { class: "c" }, `${calls.length} ${trial.driver === "skydive" ? "bridge actions" : "tool calls"}${nErr ? ` · ${nErr} errors` : ""}${trial.turns ? ` · ${trial.turns} turns` : ""}${texts.length ? ` · ${texts.length} remarks` : ""}`)),
+        h("div", { class: "c" }, `${count(calls.length, trial.driver === "skydive" ? "bridge action" : "tool call")}${nErr ? ` · ${count(nErr, "error")}` : ""}${trial.turns ? ` · ${count(trial.turns, "turn")}` : ""}${texts.length ? ` · ${count(texts.length, "remark")}` : ""}`)),
       h("div", { class: "lane-scroll" }, list));
     const callEls = Object.fromEntries(items.filter((it) => it.kind === "call").map((it) => [it.c.i, it.el]));
     return { list, items, callEls };
