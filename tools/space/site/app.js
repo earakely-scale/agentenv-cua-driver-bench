@@ -962,7 +962,7 @@ function tipBody(q, p, pin) {
   const row = (k, v) => h("div", { class: "trow" }, h("span", {}, k), h("b", {}, v));
   return [
     h("div", { class: "thead" }, h("span", { class: "dot", style: { background: slotOf(q.model) } }), MODELS[q.model]?.name || q.model),
-    h("div", { class: "tsub" }, [driverLabel(q.driver), p.os.name, COST.cond === "all" ? "both conditions" : COST.cond, HARNESS_NAMES[MODELS[q.model]?.harness]].filter(Boolean).join(" · ")),
+    h("div", { class: "tsub" }, [driverLabel(q.driver), p.os.name, COST.cond === "all" ? "both conditions" : COST.cond, harnessOf(q)].filter(Boolean).join(" · ")),
     row("Full pass", `${q.passed} of ${q.n} · ${pct(q.share)}`),
     row("A trial", usd(q.cost)),
     row("A full pass", q.passed ? usd(q.cost / q.share) : "no pass"),
@@ -1390,7 +1390,13 @@ function bgTasks(oses, driver) {
       cv.reason.replace(/\s*\([^)]*\)/g, "").split(/(?<=\.)\s+/).slice(0, 2).join(" "))));
 }
 
-const HARNESS_NAMES = { "claude-code": "Claude Code", "codex-cli": "Codex CLI" };
+const HARNESS_NAMES = { "claude-code": "Claude Code", "codex-cli": "Codex CLI", skydive: "Skydive" };
+/** A cost point's harness by name, from its own trials (Skydive runs GPT-6.1 Terra itself), left out where it names
+ * the driver too. */
+const harnessOf = (q) => {
+  const name = HARNESS_NAMES[q.trials[0]?.harness || MODELS[q.model]?.harness];
+  return name === driverLabel(q.driver) ? null : name;
+};
 
 function modelCard(m, runs, tasks, depth) {
   const effort = runs.find((t) => t.effort)?.effort || (m.harness === "claude-code" ? "medium" : null);

@@ -231,7 +231,8 @@ def stops(cat, trials, mode_of):
     by = defaultdict(list)
     for t in trials:
         if t["condition"] == "foreground":
-            by[harness[t["model"]]].append(mode_of[t["uid"]] == "blocked")
+            # a trial's own harness: GPT-6.1 Terra is Codex CLI's on the board but Skydive's own in its run
+            by[t.get("harness") or harness[t["model"]]].append(mode_of[t["uid"]] == "blocked")
     stopped = sum(sum(v) for v in by.values())
     if not stopped:
         return None
