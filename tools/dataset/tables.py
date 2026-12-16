@@ -66,12 +66,10 @@ def task_row(bench, path):
     probe = task.upper() if not task.startswith("cdb") else "CDB-" + task.split("-")[1].upper()
     prompt = steps["task"]["prompt"]
     heading = prompt if prompt.startswith("# ") else ""
-    if not heading and match["driver"] == "skydive" and "
-# " in prompt:
+    if not heading and match["driver"] == "skydive" and "\n# " in prompt:
         # Skydive's G04 prompt opens with the bench's multi-app system prompt, typed in ahead of the task since
         # Skydive's Custom instructions hold the BenchLab one; the task's own heading follows it
-        heading = prompt[prompt.index("
-# ") + 1:]
+        heading = prompt[prompt.index("\n# ") + 1:]
     title = (heading.splitlines()[0].removeprefix("# ").strip() if heading
              else json.loads((bench / "artifacts" / "taskpack" / "probes" / probe / "task.json").read_text())["title"])
     settings = steps["env"].get("env_params", {}).get("app_settings", {})
