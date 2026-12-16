@@ -113,3 +113,11 @@ Sonnet passes 43, 35, 32, 26 and 50 of 50 trials in the foreground, and 23, 8, 1
   usage analytics put Skydive's share at $3.35 to $5.50 an hour. At its default effort, xhigh, an earlier run that isn't
   in the dataset passed 42 of 50, the multi-app trials 8 of 15 as here. Skydive works the screen as a user does, moving
   the pointer and taking the focus, so it has no background trials.
+
+- **cua-driver 0.76.3, rerun by Cua, is kept apart from the board.** Cua reran Claude Sonnet 5.5 and Haiku 5.5 on macOS
+  through cua-driver 0.76.3 with trycua's own runner (`libs/cua-driver-bench`), on Lume guests on a local Apple-silicon
+  Mac and with cua-driver's `run_script` on, so it isn't like-for-like with the AgentEnv rows; its 180 trials, tables
+  and notes are in `external/cua-driver-0.76.3/`. Against 0.47.10 here, both models together, background full passes
+  rise from 45 to 61 of 80 and the foreground holds, 80 of 100 against 84: MB-09 in the background goes from 0 to 10 of
+  10 and G02 from 6 to 18 of 20, while G04 falls from 19 to 5 of 20. Each model's interval overlaps its 0.47.10 one, so
+  the rerun doesn't show 0.76.3 better on its own.

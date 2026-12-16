@@ -43,6 +43,10 @@ configs:
   data_files:
   - split: eval
     path: tasks/tasks.parquet
+- config_name: rerun_cua_driver_0_76_3
+  data_files:
+  - split: eval
+    path: external/cua-driver-0.76.3/results/trials.parquet
 viewer: true
 ---
 
