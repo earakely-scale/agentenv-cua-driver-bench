@@ -160,7 +160,7 @@ def build(metas, cfg, hero, files, missing=()):
         "conditions": [{"id": k, **((cfg.get("conditions") or {}).get(k) or {"name": k})} for k in conds],
         "models": [{"id": k, "name": names[k], "board": k in board_models,
                     "slot": board_models.index(k) if k in board_models else None,
-                    "harness": next(m.get("harness") for m in metas if m["model"] == k)} for k in models],
+                    "harness": harness_of(k, metas)} for k in models],
         "driver": DRIVER,
         "drivers": driver_entries(drivers, cfg),
         "criteria": [{"id": k, "short": v[0], "held": v[1], "broken": v[2]} for k, v in (cfg.get("criteria") or {}).items()],
@@ -174,6 +174,16 @@ def build(metas, cfg, hero, files, missing=()):
         "caveats": cfg.get("caveats") or [],
         "driver_why": driver_why(cfg, {m["uid"] for m in metas}),
     }
+
+
+def harness_of(model, metas):
+    """The harness a model ran in on most of its trials: GPT-6.1 Terra is Codex CLI's on the board though Skydive, an
+    agent of its own, runs it too."""
+    counts = defaultdict(int)
+    for m in metas:
+        if m["model"] == model:
+            counts[m.get("harness")] += 1
+    return max(counts, key=counts.get)
 
 
 def driver_why(cfg, uids):

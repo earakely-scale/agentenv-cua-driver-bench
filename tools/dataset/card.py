@@ -51,7 +51,7 @@ COMPARE_FIGURES = {
               "line for Linux and one for macOS, the driver held fixed",
 }
 DRIVER = "cua-driver"
-HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI"}
+HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI", "skydive": "Skydive"}
 OSES = {"linux": "Linux", "macos": "macOS", "windows": "Windows", "omarchy": "Omarchy"}
 
 
@@ -144,6 +144,11 @@ def catalog_uid(uid):
     return run, trial
 
 
+def _count(value):
+    """A median count as the card prints it: "–" where no trial reports one (Skydive's model calls)."""
+    return "–" if pd.isna(value) else f"{value:.0f}"
+
+
 def _hero(catalog, trials):
     if catalog.get("reel"):
         return _reel(catalog, trials)
@@ -225,7 +230,7 @@ def _board(catalog, trials):
     board = trials[trials.on_board & trials.passed]
     speed = board.groupby(["os", "driver"]).agg(seconds=("duration_s", "median"), calls=("model_calls", "median"))
     speed_rows = [f"| {o['name']} · {label(d, o)} | {speed.loc[(o['id'], d['id']), 'seconds']:.0f} | "
-                  f"{speed.loc[(o['id'], d['id']), 'calls']:.0f} |" for o, d in setups if (o["id"], d["id"]) in speed.index]
+                  f"{_count(speed.loc[(o['id'], d['id']), 'calls'])} |" for o, d in setups if (o["id"], d["id"]) in speed.index]
     note = (f" {join_names(partial)} {'runs' if len(partial) == 1 else 'run'} the seven BenchLab tasks alone." if partial else "")
     return f"""Each cell is a model's full pass through one driver on one operating system, as a share of its {per["foreground"]}
 foreground trials, then of its {per["background"]} background ones: the task done through the GUI only and, in the
@@ -322,7 +327,7 @@ def _results(out, trials, missing, names, drivers):
     per_trial = "\n".join(
         f"| {t.trial_id} | {t.os} | {t.model.rsplit('/', 1)[-1]} | {drivers.get(t.driver, t.driver)} | "
         f"{t.task_score:.2f} | {_mark(t.gui_only)} | {_mark(t.user_undisturbed)} | {_mark(t.passed)} | "
-        f"{int(t.tool_calls)} | "
+        f"{'' if pd.isna(t.tool_calls) else int(t.tool_calls)} | "
         f"{'' if pd.isna(t.cost_usd) else f'${t.cost_usd:.2f}'} |" for t in trials.itertuples())
     found = (out / "results.md").read_text().strip().split("\n\n")
     tables = "\n\n".join(b for b in found if b.lstrip().startswith("|"))
@@ -344,7 +349,9 @@ def _results(out, trials, missing, names, drivers):
 {run_rows}
 
 Cost is at list price from the tokens each trial's trajectory reports: Anthropic's for Claude, OpenAI's for GPT-6
-(as LiteLLM's price map lists them). Claude Code's own figure is in `cost_usd_reported`; Codex reports none. A run with missing trials, which infrastructure cut short past their re-runs
+(as LiteLLM's price map lists them). Claude Code's own figure is in `cost_usd_reported`; Codex reports none. Skydive,
+which has no token price and keeps its model calls to itself, is costed at its working time at OpenAI's figure for
+ChatGPT Pro 200 (the macOS run notes give it), and its tool and model calls are blank. A run with missing trials, which infrastructure cut short past their re-runs
 (`results/missing.parquet`), is incomplete and isn't ranked.
 
 </details>

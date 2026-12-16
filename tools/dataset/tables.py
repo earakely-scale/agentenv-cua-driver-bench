@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 CRITERIA = ("key_focus", "window_raised", "typing", "pointer", "clipboard", "space", "dialog", "activation")
-STEM = re.compile(r"^(?:(?P<os>macos)-)?(?:(?P<driver>agent-desktop|macos-harness|codex-computer-use|aside)-)?"
+STEM = re.compile(r"^(?:(?P<os>macos)-)?(?:(?P<driver>agent-desktop|macos-harness|codex-computer-use|aside|skydive)-)?"
                   r"(?P<task>(?:cdb-g|mb-|ir-)\d\d)(?:-r(?P<run>\d))?-(?P<condition>foreground|background)$")
 #: The driver of a trial that names none, the bench's first arm.
 DRIVER = "cua-driver"
@@ -65,7 +65,12 @@ def task_row(bench, path):
     task = match["task"]
     probe = task.upper() if not task.startswith("cdb") else "CDB-" + task.split("-")[1].upper()
     prompt = steps["task"]["prompt"]
-    title = (prompt.splitlines()[0].removeprefix("# ").strip() if prompt.startswith("# ")
+    heading = prompt if prompt.startswith("# ") else ""
+    if not heading and match["driver"] == "skydive" and "\n# " in prompt:
+        # Skydive's G04 prompt opens with the bench's multi-app system prompt, typed in ahead of the task since
+        # Skydive's Custom instructions hold the BenchLab one; the task's own heading follows it
+        heading = prompt[prompt.index("\n# ") + 1:]
+    title = (heading.splitlines()[0].removeprefix("# ").strip() if heading
              else json.loads((bench / "artifacts" / "taskpack" / "probes" / probe / "task.json").read_text())["title"])
     settings = steps["env"].get("env_params", {}).get("app_settings", {})
     return {
@@ -80,7 +85,8 @@ def task_row(bench, path):
         "driver": match["driver"] or DRIVER,
         "computer": steps["env"]["env_id"],
         "prompt": steps["task"]["prompt"],
-        "system_prompt": steps["agent"]["system_prompt"],
+        # Skydive's agent step deploys no model of the bench's: its system prompt is Skydive's Custom instructions
+        "system_prompt": steps["agent"].get("system_prompt"),
         "builtin_tools": json.dumps(steps["agent"].get("builtin_tools")),
         "max_turns": steps["task"].get("max_turns"),
         "timeout_s": steps["task"].get("timeout_seconds"),

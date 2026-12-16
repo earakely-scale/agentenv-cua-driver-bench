@@ -43,7 +43,7 @@ REFUSED = re.compile(r"(?i)background (delivery|input|pixel click|scroll)[^.]{0,
                      r"|background drag\b.{0,60}drag-and-drop session|moves the cursor and is disabl")
 #: The model whose trials the examples show first, the one every driver ran.
 SHOWN_FIRST = "anthropic/claude-sonnet-5-5"
-HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI"}
+HARNESSES = {"claude-code": "Claude Code", "codex-cli": "Codex CLI", "skydive": "Skydive"}
 
 
 def build(loaded, cat):
@@ -231,7 +231,8 @@ def stops(cat, trials, mode_of):
     by = defaultdict(list)
     for t in trials:
         if t["condition"] == "foreground":
-            by[harness[t["model"]]].append(mode_of[t["uid"]] == "blocked")
+            # a trial's own harness: GPT-6.1 Terra is Codex CLI's on the board but Skydive's own in its run
+            by[t.get("harness") or harness[t["model"]]].append(mode_of[t["uid"]] == "blocked")
     stopped = sum(sum(v) for v in by.values())
     if not stopped:
         return None
