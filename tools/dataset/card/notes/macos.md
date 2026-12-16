@@ -98,17 +98,18 @@ Sonnet passes 43, 35, 32, 26 and 50 of 50 trials in the foreground, and 23, 8, 1
   Terra runs are, set through Skydive's own `skydive.reasoning`, which its settings don't show; foreground only).
   Skydive is a model, a harness and a driver in one, so it takes the agent's slot: a bridge types each task into
   Skydive's bar over the VM's own VNC keyboard, since Skydive ignores synthesized input, the bench's system prompt is
-  Skydive's Custom instructions, its auto-review's cards are answered Approve where offered and Dismiss otherwise
-  (Dismiss 11 times in 6 trials, then "Continue." after 40 s idle, 6 times), and a trial ends when Skydive's own task
-  store marks the task done, or at 360 s. It passes 14 of 15 precision trials, missing MB-10's hover once, and 19 of 20
-  interruption trials, IR-04 once with the wrong values; of the multi-app trials it passes G04's 5, G02's 3 and none of
-  G03's, every G03 trial failing the workbook check that GNC-512's evidence be its source invoice ID, and both G02
-  misses leaving Sable maintenance out of the blocker's reason. A trial took Skydive 35 s of its own time on average, its
-  median BenchLab pass 8 s, after the bridge's ~16 s of typing the task in. Skydive keeps its steps encrypted on the
-  computer, so a trial's `trajectory.json` is the bridge's log and its timeline's calls are the bridge's actions; the
-  GUI-only half is the live guard's alone, which every trial passes. The recordings cover the ChatGPT window's profile
-  button, which shows the signed-in account's name, while it is on screen before each task. It has no token price: a trial's cost is its
-  working time at OpenAI's figure for Pro 200, about 10 hours of Skydive a week, $4.62 an hour, or $0.045 a trial;
-  ChatGPT's usage analytics put Skydive's share at $3.35 to $5.50 an hour. At its default effort, xhigh, an earlier
-  run that isn't in the dataset passed 42 of 50, the multi-app trials 8 of 15 as here. Skydive works the screen as a
-  user does, moving the pointer and taking the focus, so it has no background trials.
+  Skydive's Custom instructions (G04's own, which allows the task's localhost site, is typed in ahead of its task), its
+  auto-review's cards are answered Approve where offered and Dismiss otherwise (Dismiss 11 times in 6 trials, then
+  "Continue." after 40 s idle, 6 times), and a trial ends when Skydive's own task store marks the task done, or at 360
+  s. It passes 14 of 15 precision trials, missing MB-10's hover once, and 19 of 20 interruption trials, IR-04 once with
+  the wrong values; of the multi-app trials it passes G04's 5, G02's 3 and none of G03's, every G03 trial failing the
+  workbook check that GNC-512's evidence be its source invoice ID, and both G02 misses leaving Sable maintenance out of
+  the blocker's reason. A trial took Skydive 35 s of its own time on average, its median BenchLab pass 8 s, after the
+  bridge's ~16 s of typing the task in. Skydive keeps its steps encrypted on the computer, so a trial's
+  `trajectory.json` is the bridge's log and its timeline's calls are the bridge's actions; the GUI-only half is the live
+  guard's alone, which every trial passes. The recordings cover the ChatGPT window's profile button, which shows the
+  signed-in account's name, while it is on screen before each task. It has no token price: a trial's cost is its working
+  time at OpenAI's figure for Pro 200, about 10 hours of Skydive a week, $4.62 an hour, or $0.045 a trial; ChatGPT's
+  usage analytics put Skydive's share at $3.35 to $5.50 an hour. At its default effort, xhigh, an earlier run that isn't
+  in the dataset passed 42 of 50, the multi-app trials 8 of 15 as here. Skydive works the screen as a user does, moving
+  the pointer and taking the focus, so it has no background trials.

@@ -31,7 +31,7 @@ LOGS = HOME / "skydive" / "logs"
 MODEL = "openai/gpt-6.1-terra"
 EFFORT = os.environ.get("SKYDIVE_EFFORT", "medium")
 SKYDIVE_VERSION = "26.1213.1002518"
-HARNESS_VERSION = os.environ.get("SKYDIVE_HARNESS", f"ChatGPT 26.1212.21740, Skydive {SKYDIVE_VERSION}")
+HARNESS_VERSION = os.environ.get("SKYDIVE_HARNESS", f"{SKYDIVE_VERSION} (ChatGPT 26.1212.21740)")
 SYSTEM_PROMPT = (HOME / "skydive" / "bridge" / "system_prompt.txt").read_text().strip()
 #: The ChatGPT window's profile button, which shows the signed-in account holder's name (x, y, w, h; its accessibility
 #: frame, the same in every trial), and the inside of its avatar, whose green marks the frames that show the button.
