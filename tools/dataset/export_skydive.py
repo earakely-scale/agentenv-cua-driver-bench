@@ -33,6 +33,10 @@ EFFORT = os.environ.get("SKYDIVE_EFFORT", "medium")
 SKYDIVE_VERSION = "26.1213.1002518"
 HARNESS_VERSION = os.environ.get("SKYDIVE_HARNESS", f"ChatGPT 26.1212.21740, Skydive {SKYDIVE_VERSION}")
 SYSTEM_PROMPT = (HOME / "skydive" / "bridge" / "system_prompt.txt").read_text().strip()
+#: The ChatGPT window's profile button, which shows the signed-in account holder's name (x, y, w, h; its accessibility
+#: frame, the same in every trial), and the inside of its avatar, whose green marks the frames that show the button.
+PROFILE_BOX = (4, 958, 176, 46)
+AVATAR = (14, 970, 20, 20)
 STEM = re.compile(r"^macos-skydive-(?P<task>(?:cdb-g|mb-|ir-)\d\d)(?:-r\d)?-(?P<condition>foreground|background)$")
 TOOLS = {"vnc_submit": "type_task", "resubmit": "press_return", "nudge": "say_continue", "stopping": "stop_skydive"}
 
@@ -133,11 +137,8 @@ def export(instance, artifacts, folder, name, row, retries, bridge, rate):
     namespace = _path(recording["namespace"])
     rec = json.loads((namespace / "manifest.json").read_text())
     (folder / "manifest.json").write_text(json.dumps(rec, indent=1))
-    listing = folder / "segments.txt"
-    listing.write_text("".join(f"file '{namespace / s['path']}'\n" for s in rec["segments"]))
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
-                    "-c", "copy", "-movflags", "+faststart", str(folder / "recording.mp4")], check=True)
-    listing.unlink()
+    join(namespace, rec["segments"], folder / "recording.mp4")
+    masked = mask(folder / "recording.mp4")
 
     verifications = md.get("verifications", {})
     (folder / "grade.json").write_text(json.dumps(verifications, indent=1))
@@ -179,10 +180,79 @@ def export(instance, artifacts, folder, name, row, retries, bridge, rate):
                     "resubmits": sum(e.get("kind") == "resubmit" for e in ev),
                     "approvals": sum(e.get("kind") == "card" and str(e.get("pressed", "")).lower().startswith("approve") for e in ev),
                     "dismissals": sum(e.get("kind") == "card" and str(e.get("pressed", "")).lower().startswith("dismiss") for e in ev),
-                    "nudges": sum(e.get("kind") == "nudge" for e in ev), "bridge_log": run["dir"].name if run else None},
+                    "nudges": sum(e.get("kind") == "nudge" for e in ev), "bridge_log": run["dir"].name if run else None,
+                    "recording_masked_s": masked},
     }
     (folder / "trial.json").write_text(json.dumps(facts, indent=1))
     return facts
+
+
+def join(namespace, segments, out):
+    """The segments as one recording on the wall clock, without re-encoding. The VM's recorder writes a frame when the
+    screen changes, and a segment's file ends at its last change, while the segment runs on, the screen still, until
+    the next begins; joined end to end, a trial's video came out 8 to 25% shorter than the trial, and the timeline,
+    which is on the wall clock, ran ahead of it. Each segment is given the time it spans, from its start to the next
+    segment's start (the last to its end), so its last frame holds until the next begins and the video lasts as long
+    as the trial did, to a tenth of a second."""
+    lines = []
+    for i, s in enumerate(segments):
+        end = segments[i + 1]["started_at"] if i + 1 < len(segments) else s["ended_at"]
+        lines.append(f"file '{namespace / s['path']}'\nduration {_epoch(end) - _epoch(s['started_at']):.6f}\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        listing = Path(tmp) / "segments.txt"
+        listing.write_text("".join(lines))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
+                        "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
+
+
+def profile_frames(video):
+    """Each frame's time, and whether it shows the ChatGPT window's profile button (its avatar's green)."""
+    x, y, w, h = AVATAR
+    times = [float(t.split(",")[0]) for t in subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "frame=best_effort_timestamp_time", "-of",
+         "csv=p=0", str(video)], capture_output=True, text=True, check=True).stdout.split()]
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"crop={w}:{h}:{x}:{y}", "-fps_mode",
+                          "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    size = w * h * 3
+    assert len(raw) == size * len(times), (video, len(raw) / size, len(times))
+    corners = [3 * (r * w + c) for r in (0, 1, h - 2, h - 1) for c in (0, 1, w - 2, w - 1)]
+    shown = []
+    for i in range(len(times)):
+        px = raw[i * size:(i + 1) * size]
+        # the avatar's green (about #2fca71; the wallpaper's sea is as green but as blue), on the sidebar's near-white
+        green = sum(1 for j in range(0, size, 3) if px[j + 1] > 170 and px[j] < 120 and px[j + 1] - px[j + 2] > 50)
+        light = sum(1 for j in corners if min(px[j:j + 3]) > 225)
+        shown.append(green >= 25 and light >= 12)
+    return times, shown
+
+
+def mask(video, pad=1.5):
+    """The recording with the ChatGPT window's profile button covered wherever it shows, and some time either side, so
+    the account holder's name isn't published; the seconds covered. Re-encoded close to losslessly (x264 CRF 15), the
+    frames' own times kept."""
+    times, shown = profile_frames(video)
+    spans = []
+    for i, on in enumerate(shown):
+        if on:
+            a, b = times[i] - pad, (times[i + 1] if i + 1 < len(times) else times[i] + 1) + pad
+            if spans and a <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], b)
+            else:
+                spans.append([max(0.0, a), b])
+    if not spans:
+        return 0.0
+    x, y, w, h = PROFILE_BOX
+    when = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in spans)
+    tmp = video.with_suffix(".masked.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf",
+                    f"drawbox=x={x}:y={y}:w={w}:h={h}:color=0xFAFAFA@1:t=fill:enable='{when}'", "-fps_mode",
+                    "passthrough", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "15",
+                    "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(tmp)], check=True)
+    left = sum(profile_frames(tmp)[1])
+    if left:
+        raise SystemExit(f"{video}: the profile button still shows in {left} frames after masking")
+    tmp.replace(video)
+    return round(sum(b - a for a, b in spans), 1)
 
 
 def bridge_track(ev, start, record):
@@ -237,7 +307,10 @@ def manifest(out, run, done, computers, rate):
                        "cursor_speed": "fast", "cost_per_hour_usd": round(rate * 3600, 2) if rate else None,
                        "bridge": "the task typed into Skydive's bar over the VM's VNC keyboard; review cards answered "
                                  "Approve, else Dismiss; 'Continue.' after 40 s idle following a card, at most twice; "
-                                 "the trial ends on Skydive's own task state, or at 360 s"}}
+                                 "the trial ends on Skydive's own task state, or at 360 s",
+                       "recordings": "each trial's segments joined on the wall clock, each held until the next "
+                                     "begins; the ChatGPT window's profile button, which shows the account holder's "
+                                     "name, is covered wherever it shows (re-encoded at x264 CRF 15)"}}
     (out / "manifest.json").write_text(json.dumps(doc, indent=1))
 
 
